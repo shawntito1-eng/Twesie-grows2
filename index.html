@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twesie Grows Seeds — Indoor Garden Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Instrument+Sans:wght@400;500;600&family=Inconsolata:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg2: #ede7d9;
+    --bg3: #e3dccf;
+    --surface: #faf7f2;
+    --dark: #1a1f0e;
+    --dark2: #2a3018;
+    --green: #3d5c2a;
+    --green2: #5a7a3a;
+    --green-light: #8ab55a;
+    --accent: #c8a84b;
+    --accent2: #e07a3a;
+    --text: #1a1f0e;
+    --muted: #6b6555;
+    --border: #d4ccb8;
+    --leaf: #4a6b32;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 112.5%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Cursor */
+  .cursor { width: 10px; height: 10px; background: var(--green); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform 0.08s; }
+  .cursor-ring { width: 34px; height: 34px; border: 1.5px solid var(--green); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all 0.18s ease; opacity: 0.6; }
+
+  /* Organic texture overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    padding: 1.3rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--dark);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo .leaf-icon { font-size: 1.1rem; }
+  .nav-logo span { color: var(--green); }
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+  .nav-cta {
+    background: var(--green) !important;
+    color: var(--bg) !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 2rem;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--green2) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: none; padding: 4px; }
+  .hamburger span { width: 22px; height: 2px; background: var(--dark); display: block; border-radius: 2px; transition: all 0.3s; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+    gap: 4rem;
+  }
+
+  /* Decorative leaf SVG shapes */
+  .hero-deco {
+    position: absolute;
+    pointer-events: none;
+  }
+  .hero-deco.d1 { top: -60px; right: -80px; width: 400px; opacity: 0.06; }
+  .hero-deco.d2 { bottom: -40px; left: -60px; width: 300px; opacity: 0.05; transform: rotate(180deg); }
+
+  .hero-bg-rings {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 600px; height: 600px; pointer-events: none;
+  }
+  .hero-bg-rings circle { fill: none; }
+
+  .hero-left { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 0.35rem 1rem; border-radius: 2rem;
+    font-size: 0.72rem; font-family: 'Inconsolata', monospace;
+    color: var(--green); letter-spacing: 0.06em;
+    margin-bottom: 1.8rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before { content: ''; width: 7px; height: 7px; background: var(--green-light); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.6)} }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 6.5vw, 6rem);
+    font-weight: 900; line-height: 0.96; letter-spacing: -0.02em;
+    margin-bottom: 1.4rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title .italic { font-style: italic; color: var(--green); display: block; }
+  .hero-title .thin { font-weight: 400; display: block; }
+
+  .hero-desc {
+    font-size: 1rem; line-height: 1.75; color: var(--muted);
+    max-width: 480px; margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-desc strong { color: var(--text); }
+
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--green); color: var(--bg);
+    padding: 0.9rem 2.2rem; border-radius: 3rem;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none;
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--green2); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(61,92,42,0.25); }
+  .btn-secondary {
+    border: 1.5px solid var(--border); color: var(--text);
+    padding: 0.9rem 2.2rem; border-radius: 3rem;
+    font-weight: 500; font-size: 0.9rem; text-decoration: none;
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+
+  .hero-right { position: relative; z-index: 2; animation: fadeUp 0.9s 0.3s ease both; }
+
+  .hero-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 2.5rem; position: relative; overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--green-light), var(--accent));
+  }
+  .hero-card-icon { font-size: 3.5rem; margin-bottom: 1.2rem; display: block; line-height: 1; }
+  .hero-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem;
+  }
+  .hero-card-sub {
+    font-family: 'Inconsolata', monospace; font-size: 0.75rem;
+    color: var(--muted); letter-spacing: 0.08em; margin-bottom: 1.8rem;
+    text-transform: uppercase;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .stat-item { background: var(--bg2); padding: 1rem; text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 0.2rem;
+  }
+  .stat-label { font-size: 0.65rem; color: var(--muted); font-family: 'Inconsolata', monospace; letter-spacing: 0.04em; }
+
+  .service-pill {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.65rem 0.9rem;
+    margin-bottom: 0.6rem; width: 100%;
+    font-size: 0.8rem; font-weight: 500;
+  }
+  .pill-icon { font-size: 1rem; }
+
+  .avail-bar {
+    display: flex; align-items: center; gap: 0.6rem;
+    margin-top: 1.2rem; font-size: 0.75rem;
+    color: var(--muted); font-family: 'Inconsolata', monospace;
+  }
+  .avail-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)} }
+
+  /* SECTION COMMONS */
+  section { padding: 6rem 4rem; }
+  .section-tag {
+    font-family: 'Inconsolata', monospace; font-size: 0.72rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--green); margin-bottom: 0.8rem; display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700;
+    line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem;
+  }
+  .section-title em { font-style: italic; color: var(--green); }
+  .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.75; max-width: 560px; margin-bottom: 3.5rem; }
+
+  /* WHAT WE DO — Services */
+  .services { background: var(--dark); color: var(--bg); }
+  .services .section-tag { color: var(--green-light); }
+  .services .section-title { color: var(--bg); }
+  .services .section-title em { color: var(--green-light); }
+  .services .section-sub { color: rgba(245,240,232,0.55); }
+
+  .services-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1px; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; overflow: hidden;
+  }
+  .svc-card {
+    background: var(--dark2); padding: 2.5rem 2rem;
+    position: relative; overflow: hidden; transition: background 0.3s;
+  }
+  .svc-card:hover { background: #333d20; }
+  .svc-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--green-light), var(--accent));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.35s;
+  }
+  .svc-card:hover::after { transform: scaleX(1); }
+  .svc-num {
+    font-family: 'Inconsolata', monospace; font-size: 0.65rem;
+    color: rgba(245,240,232,0.3); letter-spacing: 0.1em; margin-bottom: 1.5rem; display: block;
+  }
+  .svc-icon { font-size: 2.2rem; margin-bottom: 1rem; display: block; }
+  .svc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700; margin-bottom: 0.7rem; color: var(--bg); line-height: 1.2;
+  }
+  .svc-desc { font-size: 0.82rem; color: rgba(245,240,232,0.55); line-height: 1.7; }
+  .svc-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.2rem; }
+  .svc-tags span {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2rem; padding: 0.25rem 0.7rem;
+    font-size: 0.63rem; font-family: 'Inconsolata', monospace; color: rgba(245,240,232,0.5); letter-spacing: 0.04em;
+  }
+
+  /* PLANTS SHOP */
+  .shop { background: var(--bg2); }
+  .shop-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .plant-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; transition: all 0.3s; position: relative;
+  }
+  .plant-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(61,92,42,0.12); border-color: var(--green-light); }
+  .plant-thumb {
+    height: 210px; display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; position: relative; overflow: hidden;
+  }
+  .plant-thumb.p1 { background: linear-gradient(135deg,#e8f0dc,#c8dba0); }
+  .plant-thumb.p2 { background: linear-gradient(135deg,#dde8d4,#b8d498); }
+  .plant-thumb.p3 { background: linear-gradient(135deg,#e4e0d4,#c8c0a0); }
+  .plant-thumb.p4 { background: linear-gradient(135deg,#dce8e0,#a8ccb4); }
+  .plant-thumb.p5 { background: linear-gradient(135deg,#e8e4d0,#d0c890); }
+  .plant-thumb.p6 { background: linear-gradient(135deg,#e0dce8,#bcb4d4); }
+  .plant-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); padding: 0.25rem 0.7rem;
+    border-radius: 2rem; font-size: 0.65rem;
+    font-family: 'Inconsolata', monospace; color: var(--green); letter-spacing: 0.05em;
+  }
+  .plant-info { padding: 1.4rem; }
+  .plant-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem;
+  }
+  .plant-info p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+  .plant-footer { display: flex; align-items: center; justify-content: space-between; }
+  .plant-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--green);
+  }
+  .plant-price span { font-size: 0.75rem; font-weight: 400; color: var(--muted); font-family: 'Instrument Sans', sans-serif; }
+  .btn-buy {
+    background: var(--green); color: var(--bg);
+    border: none; padding: 0.5rem 1.2rem; border-radius: 2rem;
+    font-size: 0.78rem; font-weight: 600; cursor: none;
+    transition: all 0.2s; font-family: 'Instrument Sans', sans-serif;
+  }
+  .btn-buy:hover { background: var(--green2); transform: scale(1.04); }
+
+  /* LEARN — How it works */
+  .learn { background: var(--surface); }
+  .learn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .learn-steps { display: flex; flex-direction: column; gap: 0; }
+  .learn-step {
+    display: flex; gap: 1.5rem; padding: 1.8rem 0;
+    border-bottom: 1px solid var(--border); position: relative;
+  }
+  .learn-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--green); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+    flex-shrink: 0; margin-top: 0.2rem;
+  }
+  .step-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;
+  }
+  .step-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  .learn-visual {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 24px; padding: 3rem; text-align: center; position: relative; overflow: hidden;
+  }
+  .learn-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(90,122,58,0.08), transparent);
+  }
+  .big-leaf { font-size: 8rem; line-height: 1; margin-bottom: 1.5rem; display: block; animation: sway 4s ease-in-out infinite; }
+  @keyframes sway { 0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)} }
+  .grow-stages {
+    display: flex; justify-content: center; gap: 0.8rem; align-items: flex-end;
+    margin-top: 1.5rem; margin-bottom: 0.8rem;
+  }
+  .stage { text-align: center; }
+  .stage-plant { font-size: 1.8rem; display: block; }
+  .stage:nth-child(1) .stage-plant { font-size: 1.1rem; }
+  .stage:nth-child(2) .stage-plant { font-size: 1.4rem; }
+  .stage:nth-child(3) .stage-plant { font-size: 1.8rem; }
+  .stage:nth-child(4) .stage-plant { font-size: 2.3rem; }
+  .stage label { font-size: 0.62rem; font-family: 'Inconsolata', monospace; color: var(--muted); display: block; margin-top: 0.3rem; }
+  .arrow-between { color: var(--green-light); font-size: 1rem; margin-bottom: 0.8rem; }
+
+  /* SEEDLINGS */
+  .seedlings { background: var(--bg); }
+  .seedling-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .seedling-card {
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem; background: var(--surface); transition: all 0.3s;
+  }
+  .seedling-card:hover { border-color: var(--green-light); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(61,92,42,0.1); }
+  .seedling-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .seedling-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .seedling-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; }
+  .seedling-tag {
+    display: inline-block; background: rgba(90,122,58,0.1); color: var(--green);
+    border: 1px solid rgba(90,122,58,0.2); border-radius: 2rem;
+    padding: 0.3rem 0.85rem; font-size: 0.72rem; font-weight: 600;
+  }
+
+  /* ABOUT */
+  .about { background: var(--dark); color: var(--bg); }
+  .about .section-tag { color: var(--green-light); }
+  .about .section-title { color: var(--bg); }
+  .about .section-title em { color: var(--green-light); }
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+
+  .about-visual { position: relative; }
+  .about-photo {
+    width: 100%; aspect-ratio: 4/5;
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 9rem; position: relative; overflow: hidden;
+  }
+  .about-photo::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(90,122,58,0.2), transparent 70%);
+  }
+  .float-badge {
+    position: absolute; background: var(--dark2);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    padding: 0.8rem 1.2rem; font-size: 0.8rem; font-weight: 500; color: var(--bg);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .float-badge.fb1 { bottom: 2rem; left: -1.5rem; }
+  .float-badge.fb2 { top: 2rem; right: -1.5rem; }
+  .fb-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--green-light); display: block; line-height: 1; margin-bottom: 0.2rem; }
+  .fb-lbl { color: rgba(245,240,232,0.5); font-size: 0.7rem; }
+
+  .about-text p { color: rgba(245,240,232,0.6); line-height: 1.8; font-size: 0.95rem; margin-bottom: 1.2rem; }
+  .about-text p strong { color: var(--bg); }
+
+  .values-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .value-item {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 1rem;
+  }
+  .value-icon { font-size: 1.4rem; margin-bottom: 0.4rem; display: block; }
+  .value-label { font-size: 0.82rem; font-weight: 600; color: var(--bg); }
+  .value-desc { font-size: 0.75rem; color: rgba(245,240,232,0.45); margin-top: 0.2rem; }
+
+  /* PRICING */
+  .pricing { background: var(--bg2); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; align-items: start; }
+  .price-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 2.5rem 2rem; position: relative; transition: all 0.3s;
+  }
+  .price-card:hover { transform: translateY(-4px); }
+  .price-card.featured {
+    background: var(--dark); color: var(--bg);
+    border-color: var(--green2);
+    box-shadow: 0 0 0 1px var(--green2), 0 24px 60px rgba(61,92,42,0.2);
+  }
+  .price-badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: var(--bg);
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 1rem; border-radius: 2rem;
+  }
+  .price-tier { font-family: 'Inconsolata', monospace; font-size: 0.7rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.7rem; }
+  .price-card.featured .price-tier { color: rgba(245,240,232,0.5); }
+  .price-amount { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
+  .price-amount sup { font-size: 1.1rem; vertical-align: super; }
+  .price-amount .per { font-size: 0.85rem; font-weight: 400; font-family: 'Instrument Sans', sans-serif; }
+  .price-card.featured .price-amount { color: var(--bg); }
+  .price-card.featured .per { color: rgba(245,240,232,0.5); }
+  .price-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.6rem; border-bottom: 1px solid var(--border); padding-bottom: 1.4rem; line-height: 1.65; }
+  .price-card.featured .price-desc { color: rgba(245,240,232,0.55); border-color: rgba(255,255,255,0.1); }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 2rem; }
+  .price-features li { font-size: 0.82rem; display: flex; align-items: flex-start; gap: 0.55rem; }
+  .price-features li::before { content: '→'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+  .price-card.featured .price-features li { color: rgba(245,240,232,0.75); }
+  .price-card.featured .price-features li::before { color: var(--green-light); }
+  .price-btn {
+    display: block; text-align: center; padding: 0.8rem; border-radius: 3rem;
+    font-weight: 600; font-size: 0.88rem; text-decoration: none;
+    transition: all 0.25s; border: 1.5px solid var(--border); color: var(--text);
+  }
+  .price-btn:hover { border-color: var(--green); color: var(--green); }
+  .price-card.featured .price-btn { background: var(--green); color: var(--bg); border-color: var(--green); }
+  .price-card.featured .price-btn:hover { background: var(--green2); }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--surface); }
+  .test-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .test-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 18px; padding: 2rem; transition: border-color 0.3s;
+  }
+  .test-card:hover { border-color: var(--green-light); }
+  .test-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 1rem; letter-spacing: 0.1em; }
+  .test-text {
+    font-size: 0.88rem; line-height: 1.8; color: var(--muted);
+    margin-bottom: 1.4rem; font-style: italic;
+  }
+  .test-text::before { content: '"'; font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--green); line-height: 0; vertical-align: -0.6rem; margin-right: 0.15rem; }
+  .test-author { display: flex; align-items: center; gap: 0.8rem; }
+  .test-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.88rem; color: var(--bg); flex-shrink: 0;
+  }
+  .test-name { font-weight: 600; font-size: 0.85rem; }
+  .test-role { font-size: 0.7rem; color: var(--muted); font-family: 'Inconsolata', monospace; }
+
+  /* CONTACT */
+  .contact { background: var(--bg); }
+  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .contact-info h2 {
+    font-family: 'Playfair Display', serif; font-size: clamp(2rem,4vw,3rem);
+    font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem;
+  }
+  .contact-info h2 em { font-style: italic; color: var(--green); }
+  .contact-info > p { color: var(--muted); line-height: 1.75; margin-bottom: 2rem; }
+  .contact-detail { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; font-size: 0.88rem; }
+  .contact-detail-icon {
+    width: 38px; height: 38px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+  }
+  .contact-detail a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+  .contact-detail a:hover { color: var(--green); }
+
+  .cert-block {
+    margin-top: 2rem; padding: 1.4rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .cert-block-title { font-size: 0.68rem; font-family: 'Inconsolata', monospace; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .cert-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cert-pills span {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 2rem;
+    padding: 0.3rem 0.85rem; font-size: 0.72rem; color: var(--text);
+  }
+
+  .contact-form-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 2.5rem; }
+  .contact-form-wrap h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.45rem; }
+  .form-group label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.82rem 1rem; color: var(--text); font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    resize: none; cursor: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--green); box-shadow: 0 0 0 3px rgba(61,92,42,0.1);
+  }
+  .form-group select option { background: var(--bg2); }
+  .form-group textarea { min-height: 120px; }
+  .form-submit {
+    background: var(--green); color: var(--bg); border: none;
+    padding: 1rem 2.5rem; border-radius: 3rem;
+    font-family: 'Instrument Sans', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: none; transition: all 0.25s; align-self: flex-start;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .form-submit:hover { background: var(--green2); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(61,92,42,0.25); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 3rem 4rem; display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(--bg); text-decoration: none; }
+  .footer-logo span { color: var(--green-light); }
+  .footer-text { font-size: 0.75rem; color: rgba(245,240,232,0.4); font-family: 'Inconsolata', monospace; }
+  .footer-socials { display: flex; gap: 0.8rem; }
+  .social-btn {
+    width: 38px; height: 38px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: rgba(245,240,232,0.45); text-decoration: none; transition: all 0.2s;
+  }
+  .social-btn:hover { border-color: var(--green-light); color: var(--green-light); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .services-grid { grid-template-columns: repeat(2,1fr); }
+    .shop-grid, .seedling-grid, .test-grid { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 1.1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; }
+    .hero-right { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .services-grid, .shop-grid, .seedling-grid, .pricing-grid, .test-grid { grid-template-columns: 1fr; }
+    .learn-grid, .about-inner, .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .learn-visual, .about-visual { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    .hero-actions { flex-direction: column; }
+    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo"><span class="leaf-icon">🌱</span> Twesie<span> Grows</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">What We Do</a></li>
+    <li><a href="#shop">Shop Plants</a></li>
+    <li><a href="#learn">Learn</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="nav-cta">Get Seedlings →</a></li>
+  </ul>
+  <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <svg class="hero-deco d1" viewBox="0 0 300 300" fill="none">
+    <path d="M150 20 C80 20 20 80 20 150 C20 220 80 280 150 280" stroke="#3d5c2a" stroke-width="3" fill="none"/>
+    <path d="M150 60 C100 60 60 100 60 150" stroke="#3d5c2a" stroke-width="2" fill="none"/>
+    <ellipse cx="150" cy="150" rx="120" ry="80" fill="#3d5c2a" opacity="0.5"/>
+  </svg>
+
+  <div class="hero-left">
+    <div class="hero-tag">🌿 Indoor Garden Studio · Kampala, Uganda</div>
+    <h1 class="hero-title">
+      <span class="thin">Grow Something</span>
+      <span class="italic">Beautiful.</span>
+    </h1>
+    <p class="hero-desc">
+      <strong>Twesie Grows Seeds</strong> teaches you how to grow crops indoors, hands out free seedlings, nurses broken plants back to life, and sells stunning indoor plants — all from the heart of East Africa.
+    </p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-primary">🛒 Shop Plants</a>
+      <a href="#learn" class="btn-secondary">Learn to Grow ↓</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-card">
+      <span class="hero-card-icon">🌿</span>
+      <div class="hero-card-name">Twesie Grows Seeds</div>
+      <div class="hero-card-sub">// Indoor Garden Studio · Est. 2022</div>
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Plants Sold</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">150+</div>
+          <div class="stat-label">Seedlings Given</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">80+</div>
+          <div class="stat-label">Students</div>
+        </div>
+      </div>
+      <div class="service-pill"><span class="pill-icon">🌱</span> Free Seedling Handouts</div>
+      <div class="service-pill"><span class="pill-icon">📚</span> Crop Growing Classes</div>
+      <div class="service-pill"><span class="pill-icon">🩺</span> Broken Plant Rescue</div>
+      <div class="avail-bar">
+        <span class="avail-dot"></span>
+        New seedling batch available now
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT WE DO -->
+<section class="services" id="services">
+  <span class="section-tag reveal">What We Do</span>
+  <h2 class="section-title reveal">Four ways we help you <em>grow</em></h2>
+  <p class="section-sub reveal">From seed to flourishing plant — we guide, equip, and supply everything you need for a thriving indoor garden.</p>
+
+  <div class="services-grid reveal">
+    <div class="svc-card">
+      <span class="svc-num">01 —</span>
+      <span class="svc-icon">📚</span>
+      <h3 class="svc-title">Crop Growing Classes</h3>
+      <p class="svc-desc">Hands-on workshops that teach you how to grow vegetables, herbs, and crops entirely indoors — no garden needed. Learn soil, light, watering, and harvesting.</p>
+      <div class="svc-tags"><span>Indoor Farming</span><span>Workshops</span><span>Vegetables</span><span>Herbs</span></div>
+    </div>
+    <div class="svc-card">
+      <span class="svc-num">02 —</span>
+      <span class="svc-icon">🌱</span>
+      <h3 class="svc-title">Free Seedling Handouts</h3>
+      <p class="svc-desc">We regularly distribute free seedlings to community members, schools, and beginners. Come collect yours and start your indoor garden journey today — no cost.</p>
+      <div class="svc-tags"><span>Free</span><span>Community</span><span>Starter Kits</span><span>Seedlings</span></div>
+    </div>
+    <div class="svc-card">
+      <span class="svc-num">03 —</span>
+      <span class="svc-icon">🩺</span>
+      <h3 class="svc-title">Plant Rescue & Re-grow</h3>
+      <p class="svc-desc">Got a wilting, broken, or struggling plant? Bring it to us. We diagnose the problem, nurse it back to health, and teach you how to prevent it from happening again.</p>
+      <div class="svc-tags"><span>Plant Care</span><span>Diagnosis</span><span>Recovery</span><span>Guidance</span></div>
+    </div>
+    <div class="svc-card">
+      <span class="svc-num">04 —</span>
+      <span class="svc-icon">🛒</span>
+      <h3 class="svc-title">Indoor Plant Shop</h3>
+      <p class="svc-desc">Browse our curated collection of beautiful, healthy indoor plants — from air-purifying leafy greens to rare tropical specimens — perfect for homes and offices.</p>
+      <div class="svc-tags"><span>Tropical Plants</span><span>Succulents</span><span>Potted Herbs</span><span>Air Plants</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP PLANTS -->
+<section class="shop" id="shop">
+  <span class="section-tag reveal">Indoor Plant Shop</span>
+  <h2 class="section-title reveal">Plants that <em>transform</em> your space</h2>
+  <p class="section-sub reveal">Each plant is hand-selected, healthy, and comes with a care guide. Delivery available within Kampala.</p>
+
+  <div class="shop-grid">
+    <div class="plant-card reveal">
+      <div class="plant-thumb p1">
+        <span class="plant-badge">BESTSELLER</span>
+        🌿
+      </div>
+      <div class="plant-info">
+        <h3>Peace Lily</h3>
+        <p>An elegant air-purifier that thrives in low light. Perfect for bedrooms and living rooms. Very low maintenance.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 25,000 <span>/pot</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+    <div class="plant-card reveal">
+      <div class="plant-thumb p2">
+        <span class="plant-badge">POPULAR</span>
+        🌵
+      </div>
+      <div class="plant-info">
+        <h3>Aloe Vera Bundle</h3>
+        <p>The ultimate healing plant. Great for skin care, easy to grow indoors, and nearly impossible to kill. Great starter plant.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 15,000 <span>/pot</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+    <div class="plant-card reveal">
+      <div class="plant-thumb p3">
+        <span class="plant-badge">NEW IN</span>
+        🌾
+      </div>
+      <div class="plant-info">
+        <h3>Indoor Herb Garden Set</h3>
+        <p>Grow your own basil, rosemary, and mint indoors. Comes with 3 pots, soil, and seeds. Ready to plant from day one.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 40,000 <span>/set</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+    <div class="plant-card reveal">
+      <div class="plant-thumb p4">
+        <span class="plant-badge">AIR PURIFIER</span>
+        🌱
+      </div>
+      <div class="plant-info">
+        <h3>Snake Plant</h3>
+        <p>One of the toughest indoor plants — filters air, tolerates neglect, and looks stunning in any corner or shelf.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 20,000 <span>/pot</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+    <div class="plant-card reveal">
+      <div class="plant-thumb p5">
+        <span class="plant-badge">EDIBLE</span>
+        🍃
+      </div>
+      <div class="plant-info">
+        <h3>Spinach Starter Tray</h3>
+        <p>Grow fresh edible spinach right on your kitchen window. Ready to harvest in 3–4 weeks. Comes with soil and tray.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 18,000 <span>/tray</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+    <div class="plant-card reveal">
+      <div class="plant-thumb p6">
+        <span class="plant-badge">RARE</span>
+        🌸
+      </div>
+      <div class="plant-info">
+        <h3>Purple Wandering Jew</h3>
+        <p>A striking trailing plant with deep purple and green leaves. Cascades beautifully from shelves and hanging pots.</p>
+        <div class="plant-footer">
+          <div class="plant-price">UGX 30,000 <span>/pot</span></div>
+          <button class="btn-buy" onclick="addToCart(this)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartMsg" style="display:none;margin-top:2rem;text-align:center;font-size:0.88rem;color:var(--green);font-family:'Inconsolata',monospace;font-weight:500;">
+    ✓ Added to cart! Contact us on WhatsApp to complete your order.
+  </div>
+</section>
+
+<!-- LEARN -->
+<section class="learn" id="learn">
+  <div class="learn-grid">
+    <div>
+      <span class="section-tag reveal">How It Works</span>
+      <h2 class="section-title reveal">Your journey from <em>seed</em> to harvest</h2>
+      <p class="section-sub reveal" style="margin-bottom:0">Join our beginner-friendly growing programme and grow your first indoor crop in weeks.</p>
+      <div class="learn-steps">
+        <div class="learn-step reveal">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Collect Your Free Seedlings</h3>
+            <p>Visit us or attend one of our community handout days to receive your starter seedlings at no cost. We provide everything you need to begin.</p>
+          </div>
+        </div>
+        <div class="learn-step reveal">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Attend a Growing Workshop</h3>
+            <p>Join our practical indoor farming classes — learn about soil quality, light, watering schedules, and which crops grow best indoors in Uganda's climate.</p>
+          </div>
+        </div>
+        <div class="learn-step reveal">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Plant, Tend & Watch It Grow</h3>
+            <p>Put your knowledge into action. Our community group and WhatsApp support channel are always available if you hit a snag or need encouragement.</p>
+          </div>
+        </div>
+        <div class="learn-step reveal">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h3>Harvest & Share the Joy</h3>
+            <p>Enjoy your homegrown produce! Many of our students go on to teach their neighbours and grow surplus crops for their families.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="learn-visual reveal">
+      <span class="big-leaf">🌿</span>
+      <p style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:1rem;position:relative;z-index:1;">Watch Your Plant Grow</p>
+      <div class="grow-stages">
+        <div class="stage">
+          <span class="stage-plant">🌱</span>
+          <label>Seedling</label>
+        </div>
+        <div class="arrow-between" style="margin-bottom:1.2rem">›</div>
+        <div class="stage">
+          <span class="stage-plant">🌿</span>
+          <label>Sprout</label>
+        </div>
+        <div class="arrow-between" style="margin-bottom:1.2rem">›</div>
+        <div class="stage">
+          <span class="stage-plant">🍃</span>
+          <label>Growing</label>
+        </div>
+        <div class="arrow-between" style="margin-bottom:1.2rem">›</div>
+        <div class="stage">
+          <span class="stage-plant">🌾</span>
+          <label>Harvest</label>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);font-family:'Inconsolata',monospace;position:relative;z-index:1;">Most crops ready in 3–6 weeks indoors</p>
+      <div style="margin-top:2rem;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;position:relative;z-index:1;">
+        <p style="font-size:0.8rem;color:var(--muted);line-height:1.7;">🗓️ <strong style="color:var(--text)">Next workshop:</strong> Every Saturday 10am — Free entry. Bring a pot if you have one!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEEDLING PROGRAMMES -->
+<section class="seedlings">
+  <span class="section-tag reveal">Seedling Programmes</span>
+  <h2 class="section-title reveal">Get seedlings <em>free</em> or grow your own</h2>
+  <p class="section-sub reveal">We believe everyone deserves access to fresh food. Our community seedling initiatives make that possible.</p>
+
+  <div class="seedling-grid">
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">🎁</span>
+      <h3>Community Handout Days</h3>
+      <p>Every month we distribute free seedling packages to community members, schools, and youth groups. Tomatoes, kale, spinach, peppers, and herbs included.</p>
+      <span class="seedling-tag">Free · Monthly</span>
+    </div>
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">🏫</span>
+      <h3>School Garden Starter Kits</h3>
+      <p>We partner with local primary and secondary schools to set up indoor classroom gardens. We provide seedlings, soil, pots, and a teacher training session.</p>
+      <span class="seedling-tag">Partnership · Free</span>
+    </div>
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">🩺</span>
+      <h3>Broken Plant Recovery</h3>
+      <p>Drop off any wilting, yellowing, or diseased plant. Our experts diagnose the problem, nurse it back to health, and return it to you healthy with care instructions.</p>
+      <span class="seedling-tag">Walk-in · Low Fee</span>
+    </div>
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">🌱</span>
+      <h3>Propagation Workshop</h3>
+      <p>Learn how to multiply your existing plants for free — cuttings, division, and seed propagation. One plant becomes ten. We'll show you exactly how.</p>
+      <span class="seedling-tag">Workshop · Sat 10am</span>
+    </div>
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">📦</span>
+      <h3>Starter Grow Kit</h3>
+      <p>Our all-in-one starter box for beginners: 5 seedlings, a bag of premium indoor soil, 2 biodegradable pots, and a beginner's growing guide booklet.</p>
+      <span class="seedling-tag">UGX 35,000</span>
+    </div>
+    <div class="seedling-card reveal">
+      <span class="seedling-icon">📲</span>
+      <h3>WhatsApp Grow Support</h3>
+      <p>Join our active WhatsApp community of over 300 home growers. Share progress, ask questions, and get daily tips from our experienced growers.</p>
+      <span class="seedling-tag">Free · Always On</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-photo">🌿</div>
+      <div class="float-badge fb1">
+        <span class="fb-val">300+</span>
+        <span class="fb-lbl">Community Members</span>
+      </div>
+      <div class="float-badge fb2">
+        <span class="fb-val">🌍</span>
+        <span class="fb-lbl">Kampala Based</span>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <span class="section-tag" style="color:var(--green-light)">Our Story</span>
+      <h2 class="section-title" style="color:var(--bg)">Rooted in <em>community,</em><br>growing together</h2>
+      <p><strong>Twesie Grows Seeds</strong> started with a simple belief — that every home, no matter how small, can be a garden. We began distributing seedlings to neighbours in Kampala, and what grew from that was a passionate community of indoor gardeners.</p>
+      <p>Today we run growing workshops, rescue broken plants, sell beautiful indoor species, and continue our free seedling handout programme — because <strong>food security and green spaces</strong> should be accessible to everyone.</p>
+      <div class="values-grid">
+        <div class="value-item">
+          <span class="value-icon">🌱</span>
+          <div class="value-label">Community First</div>
+          <div class="value-desc">Free seedlings every month, no conditions</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">📚</span>
+          <div class="value-label">Knowledge Sharing</div>
+          <div class="value-desc">Practical skills, not just products</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">♻️</span>
+          <div class="value-label">Sustainability</div>
+          <div class="value-desc">Organic methods, zero waste approach</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🩺</span>
+          <div class="value-label">Plant Care</div>
+          <div class="value-desc">No plant left behind — we rescue all</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <span class="section-tag reveal">Our Packages</span>
+  <h2 class="section-title reveal">Simple, honest <em>pricing</em></h2>
+  <p class="section-sub reveal">Whether you're a beginner collecting your first seedling or looking for a full indoor garden setup — we have a package for you.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount"><sup>UGX</sup>35,000<span class="per"> /kit</span></div>
+      <p class="price-desc">Perfect for first-time growers who want everything in one box to get started right away.</p>
+      <ul class="price-features">
+        <li>5 starter seedlings of your choice</li>
+        <li>Premium indoor potting soil (2kg)</li>
+        <li>2 biodegradable grow pots</li>
+        <li>Beginner's care guide booklet</li>
+        <li>WhatsApp community access</li>
+        <li>1 follow-up check-in call</li>
+      </ul>
+      <a href="#contact" class="price-btn">Order Kit →</a>
+    </div>
+
+    <div class="price-card featured reveal">
+      <div class="price-badge">MOST POPULAR</div>
+      <div class="price-tier">Garden Bundle</div>
+      <div class="price-amount"><sup>UGX</sup>95,000<span class="per"> /bundle</span></div>
+      <p class="price-desc">Our best-value package — a full indoor garden setup with plants, learning, and ongoing support.</p>
+      <ul class="price-features">
+        <li>3 premium indoor plants (your pick)</li>
+        <li>10 assorted seedlings</li>
+        <li>Full soil & fertiliser pack</li>
+        <li>4 grow pots + drainage trays</li>
+        <li>1 full day workshop seat (Sat)</li>
+        <li>Plant rescue service (1 visit)</li>
+        <li>3 months WhatsApp support</li>
+        <li>Free Delivery within Kampala</li>
+      </ul>
+      <a href="#contact" class="price-btn">Order Bundle →</a>
+    </div>
+
+    <div class="price-card reveal">
+      <div class="price-tier">School / Group</div>
+      <div class="price-amount">Custom<span class="per"> quote</span></div>
+      <p class="price-desc">For schools, churches, community groups, or offices wanting a full indoor garden programme.</p>
+      <ul class="price-features">
+        <li>Group workshop (up to 30 people)</li>
+        <li>Bulk seedling supply</li>
+        <li>Classroom garden setup</li>
+        <li>Teacher / staff training</li>
+        <li>Ongoing maintenance visits</li>
+        <li>Monthly restocking option</li>
+        <li>Custom care manual</li>
+      </ul>
+      <a href="#contact" class="price-btn">Get a Quote →</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <span class="section-tag reveal">What Growers Say</span>
+  <h2 class="section-title reveal">Real <em>growth,</em> real stories</h2>
+
+  <div class="test-grid">
+    <div class="test-card reveal">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">I came to collect a free seedling and left with so much knowledge. My spinach is growing strong on my kitchen windowsill and my whole family is amazed!</p>
+      <div class="test-author">
+        <div class="test-avatar">AN</div>
+        <div>
+          <div class="test-name">Aisha Nakato</div>
+          <div class="test-role">Home Grower · Ntinda, Kampala</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card reveal">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-test reveal">My peace lily was almost dead — leaves yellow, drooping everywhere. I brought it to Twesie and within 2 weeks it was back and blooming. Incredible plant doctors!</p>
+      <p class="test-text">My peace lily was almost dead. I brought it to Twesie and within 2 weeks it was back and blooming. Incredible plant doctors!</p>
+      <div class="test-author">
+        <div class="test-avatar">BM</div>
+        <div>
+          <div class="test-name">Brian Mugisha</div>
+          <div class="test-role">Plant Rescue Client · Bugolobi</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card reveal">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">We set up an indoor garden in our school's science room with Twesie's help. The kids are obsessed — they water the plants every morning before class starts!</p>
+      <div class="test-author">
+        <div class="test-avatar">RK</div>
+        <div>
+          <div class="test-name">Ruth Kyomugisha</div>
+          <div class="test-role">Science Teacher · Mengo Primary</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-info reveal">
+      <span class="section-tag">Get in Touch</span>
+      <h2>Let's grow<br><em>together</em></h2>
+      <p>Order plants, book a workshop seat, request a seedling pickup, or bring your struggling plant in for rescue. We'd love to hear from you.</p>
+
+      <div class="contact-detail">
+        <div class="contact-detail-icon">✉️</div>
+        <div><a href="mailto:1twesigedennis@gmail.com">1twesigedennis@gmail.com</a></div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon">📱</div>
+        <div><a href="https://wa.me/+256740455236">WhatsApp: +256 740 455 236</a></div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon">📍</div>
+        <div>Jinja, Uganda · Delivery available citywide</div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-detail-icon">🕐</div>
+        <div>Mon–Fri 8am–6pm · Sat 9am–4pm (Workshop Day)</div>
+      </div>
+
+      <div class="cert-block">
+        <div class="cert-block-title">We offer</div>
+        <div class="cert-pills">
+          <span>🌱 Free Seedlings</span>
+          <span>📚 Growing Classes</span>
+          <span>🩺 Plant Rescue</span>
+          <span>🛒 Indoor Plants</span>
+          <span>📦 Starter Kits</span>
+          <span>🏫 School Programmes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="contact-form-wrap">
+        <h3>Send a Message 🌿</h3>
+        <div class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" placeholder="Jane Nalubega" id="fname">
+            </div>
+            <div class="form-group">
+              <label>Phone / WhatsApp</label>
+              <input type="text" placeholder="+256 7XX XXX XXX" id="fphone">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>What are you interested in?</label>
+            <select id="fservice">
+              <option value="">Select an option...</option>
+              <option>Buying Indoor Plants</option>
+              <option>Collecting Free Seedlings</option>
+              <option>Attending a Workshop</option>
+              <option>Plant Rescue Service</option>
+              <option>School / Group Programme</option>
+              <option>Starter Grow Kit</option>
+              <option>Garden Bundle Package</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Location</label>
+            <select id="flocation">
+              <option value="">Select your area...</option>
+              <option>Ntinda</option>
+              <option>Bugolobi</option>
+              <option>Nakawa</option>
+              <option>Kololo</option>
+              <option>Mengo</option>
+              <option>Najjera</option>
+              <option>Kisaasi</option>
+              <option>Other Kampala area</option>
+              <option>Outside Kampala</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tell us more</label>
+            <textarea placeholder="What plants are you interested in? Any questions about our workshops or seedlings?" id="fmessage"></textarea>
+          </div>
+          <button class="form-submit" onclick="handleSubmit()">Send Message 🌱</button>
+          <div id="formSuccess" style="display:none;color:var(--green);font-size:0.85rem;font-family:'Inconsolata',monospace;margin-top:0.5rem;">
+            ✓ Message sent! We'll reply on WhatsApp within a few hours.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">🌿 Twesie<span> Grows</span></a>
+  <span class="footer-text">© 2025 Twesie Grows Seeds · Kampala, Uganda · Growing Community</span>
+  <div class="footer-socials">
+    <a href="#" class="social-btn" title="Instagram">ig</a>
+    <a href="#" class="social-btn" title="Facebook">fb</a>
+    <a href="#" class="social-btn" title="TikTok">tt</a>
+    <a href="#" class="social-btn" title="WhatsApp">wa</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  function animC(){
+    cursor.style.left=mx+'px';cursor.style.top=my+'px';
+    rx+=(mx-rx)*0.14;ry+=(my-ry)*0.14;
+    ring.style.left=rx+'px';ring.style.top=ry+'px';
+    requestAnimationFrame(animC);
+  }
+  animC();
+  document.querySelectorAll('a,button,.plant-card,.svc-card,.seedling-card,.price-card,.test-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.7)';ring.style.opacity='1';ring.style.borderColor='var(--green2)';});
+    el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='0.6';ring.style.borderColor='var(--green)';});
+  });
+
+  // Nav scroll
+  window.addEventListener('scroll',()=>{
+    document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+  });
+
+  // Reveal
+  const reveals=document.querySelectorAll('.reveal');
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{
+      if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*70);obs.unobserve(e.target);}
+    });
+  },{threshold:0.1});
+  reveals.forEach(r=>obs.observe(r));
+
+  // Cart
+  function addToCart(btn){
+    btn.textContent='Added ✓';
+    btn.style.background='var(--green2)';
+    document.getElementById('cartMsg').style.display='block';
+    setTimeout(()=>{btn.textContent='Add to Cart';btn.style.background='var(--green)';},3000);
+  }
+
+  // Form
+  function handleSubmit(){
+    const name=document.getElementById('fname').value;
+    const phone=document.getElementById('fphone').value;
+    if(!name||!phone){alert('Please enter your name and phone number.');return;}
+    document.getElementById('formSuccess').style.display='block';
+    document.querySelectorAll('#contactForm input,#contactForm textarea,#contactForm select').forEach(el=>el.value='');
+  }
+
+  // Mobile menu
+  document.querySelector('.hamburger').addEventListener('click',()=>{
+    const links=document.querySelector('.nav-links');
+    if(links.style.display==='flex'){links.style.display='none';}
+    else{links.style.cssText='display:flex;flex-direction:column;position:fixed;top:4rem;right:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;gap:1.2rem;z-index:400;box-shadow:0 8px 30px rgba(0,0,0,0.12);';}
+  });
+</script>
+</body>
+</html>
